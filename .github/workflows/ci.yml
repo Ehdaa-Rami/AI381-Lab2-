@@ -49,7 +49,7 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build -t ghcr.io/ehdaa-rami/ai381-lab2-:${GITHUB_SHA} .
+          docker build -t ghcr.io/ehdaa-rami/ai381-lab2:${GITHUB_SHA} .
 
       - name: Scan image with Trivy
         run: |
@@ -59,7 +59,7 @@ jobs:
             --exit-code 1 \
             --ignore-unfixed \
             --severity HIGH,CRITICAL \
-            ghcr.io/ehdaa-rami/ai381-lab2-:${GITHUB_SHA}
+            ghcr.io/ehdaa-rami/ai381-lab2:${GITHUB_SHA}
 
       - name: Login to GitHub Container Registry
         env:
@@ -70,4 +70,4 @@ jobs:
 
       - name: Push image to GHCR
         run: |
-          docker push ghcr.io/ehdaa-rami/ai381-lab2-:${GITHUB_SHA}
+          docker push ghcr.io/ehdaa-rami/ai381-lab2:${GITHUB_SHA}
