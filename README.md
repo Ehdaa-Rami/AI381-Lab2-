@@ -103,3 +103,7 @@ https://github.com/Ehdaa-Rami/AI381-Lab2-
 AI381 – MLOps Lab 2
 
 
+## Pull Request Validation
+
+This section demonstrates the automated CI checks that run when a Pull Request is created or updated. The changes are checked using Ruff and Pytest before merging into the main branch.
+
