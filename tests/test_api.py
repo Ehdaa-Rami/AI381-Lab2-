@@ -1,3 +1,4 @@
+
 from fastapi.testclient import TestClient
 
 from src.app.main import app
@@ -9,7 +10,12 @@ def test_health_endpoint():
     response = client.get("/health")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+
+    data = response.json()
+    assert data["status"] == "ok"
+    assert data["model_version"] == "2"
+    assert data["mlflow_run_id"]
+    assert "git_sha" in data
 
 
 def test_predict_valid_input():
@@ -17,7 +23,7 @@ def test_predict_valid_input():
         "/predict",
         json={
             "tenure_months": 5,
-            "monthly_fee": 89.9,
+            "monthly_charges": 89.9,
             "contract": "month-to-month",
             "internet_service": "fiber",
             "support_calls": 0,
@@ -26,6 +32,7 @@ def test_predict_valid_input():
 
     assert response.status_code == 200
     assert "churn_probability" in response.json()
+    assert "model_version" in response.json()
 
 
 def test_predict_rejects_negative_tenure():
@@ -33,7 +40,7 @@ def test_predict_rejects_negative_tenure():
         "/predict",
         json={
             "tenure_months": -1,
-            "monthly_fee": 89.9,
+            "monthly_charges": 89.9,
             "contract": "month-to-month",
             "internet_service": "fiber",
             "support_calls": 0,
@@ -48,7 +55,7 @@ def test_predict_rejects_missing_field():
         "/predict",
         json={
             "tenure_months": 5,
-            "monthly_fee": 89.9,
+            "monthly_charges": 89.9,
             "contract": "month-to-month",
             "internet_service": "fiber",
         },
@@ -60,7 +67,7 @@ def test_predict_rejects_missing_field():
 def test_prediction_is_deterministic():
     customer = {
         "tenure_months": 5,
-        "monthly_fee": 89.9,
+        "monthly_charges": 89.9,
         "contract": "month-to-month",
         "internet_service": "fiber",
         "support_calls": 0,
@@ -74,12 +81,12 @@ def test_prediction_is_deterministic():
     assert first.json() == second.json()
 
 
-def test_predict_rejects_negative_monthly_fee():
+def test_predict_rejects_negative_monthly_charges():
     response = client.post(
         "/predict",
         json={
             "tenure_months": 5,
-            "monthly_fee": -10,
+            "monthly_charges": -10,
             "contract": "month-to-month",
             "internet_service": "fiber",
             "support_calls": 0,
@@ -87,3 +94,4 @@ def test_predict_rejects_negative_monthly_fee():
     )
 
     assert response.status_code == 422
+
