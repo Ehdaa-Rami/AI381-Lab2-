@@ -26,20 +26,25 @@ ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
+ARG GIT_SHA=unknown
+ENV GIT_SHA=$GIT_SHA
+
 RUN groupadd --system appgroup \
     && useradd --system --gid appgroup --create-home appuser
 
 WORKDIR /app
 
 COPY --from=builder /opt/venv /opt/venv
+
 RUN rm -rf \
     /opt/venv/lib/python3.12/site-packages/pip \
     /opt/venv/lib/python3.12/site-packages/pip-*.dist-info \
     /opt/venv/bin/pip \
     /opt/venv/bin/pip3 \
     /opt/venv/bin/pip3.12
+
 COPY src/ /app/src/
-COPY model.joblib /app/model.joblib
+COPY artifacts/ /app/artifacts/
 
 RUN chown -R appuser:appgroup /app
 
@@ -51,3 +56,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)" || exit 1
 
 CMD ["uvicorn", "src.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
