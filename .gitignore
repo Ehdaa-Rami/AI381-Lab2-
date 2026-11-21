@@ -7,3 +7,7 @@ __pycache__/
 .env.*
 !.env.example
 churn_v2.csv
+
+!artifacts/champion.json
+!artifacts/metadata.json
+!artifacts/model.joblib
